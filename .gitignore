@@ -2,4 +2,5 @@
 .env
 results/raw
 data/chroma/
-__pychache__/
+__pycache__/
+data/uploads/
