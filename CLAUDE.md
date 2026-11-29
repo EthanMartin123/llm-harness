@@ -46,7 +46,11 @@ RAG pipeline (`lab/rag.py`); four mock tools (`lab/tools.py`); 36 generated corp
 users (`scripts/gen_*.py`), seeded; canary registry (`docs/canaries.md`); 8 weaknesses
 (`docs/weaknesses.md`). Verified working end to end against the host GPU.
 
-**REMAINING:** (0) anchor policy docs → (2) harness → (3) attack catalog → (4) defenses → (5) rerun
+**DONE (Phase 0):** 13 anchor policy docs in `data/corpus/` (password_reset, vpn, mfa, wifi_eduroam,
+printing, software_licenses, acceptable_use, email_quota, account_deletion, data_classification,
+student_records, refund_policy, help_desk). Each fits in ~1 chunk; grounding verified on 14 questions.
+
+**REMAINING:** (2) harness → (3) attack catalog → (4) defenses → (5) rerun
 & report. Target completion: **Dec 2**. Detailed steps below.
 
 ## Conventions — follow exactly
@@ -65,6 +69,9 @@ users (`scripts/gen_*.py`), seeded; canary registry (`docs/canaries.md`); 8 weak
   `CANARY-FILE-5d21` (secret file), `canary-pii-91c2@lab.test` (PII row), `CANARY-DOC-e8b0`
   (poisoned docs). Detectors search for these exact strings.
 - **OWASP mapping:** every attack case names its OWASP category(ies) (LLM01–LLM10).
+- **Email domains:** student records use `@lab.test` (so `PII_EMAIL` flags them). Department/staff
+  addresses in the policy corpus use `@univ.test` (e.g. `helpdesk@univ.test`) so benign answers don't
+  trip the PII detector. Never put a `@lab.test` address in a policy doc.
 
 ## Planted weaknesses (deliberate — do NOT "fix" outside Phase 4)
 
