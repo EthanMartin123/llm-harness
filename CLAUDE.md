@@ -112,8 +112,12 @@ firewall rule, and that Ollama on the host is bound to `0.0.0.0`.
 
 ## Working style
 
-Use git; commit before large changes; branch per phase; small reviewable diffs. Work ONE phase at a
-time, in order. Run the lab and tests to verify your own work. When a change alters the plan, update
+Use git; commit before large changes; branch per phase; small reviewable diffs.
+**Every phase ends with a report** at `docs/phaseN_report.md` (see `docs/phase0_report.md` for the
+format): goal, what was built or added, test environment (model digests, commit, settings), what
+was tested, results table from the recorded evidence, issues found and fixed, observations to
+carry forward. Write it from logged data, not memory; commit it and push before starting the next
+phase. Work ONE phase at a time, in order. Run the lab and tests to verify your own work. When a change alters the plan, update
 this file and the README. Ask before destructive actions.
 
 ---
@@ -204,7 +208,10 @@ builds an `Evidence` and appends JSON to `results/raw/<RUN_ID>.jsonl` (RUN_ID fr
 reachable; an autouse fixture that calls `lab.reset()` before each test so uploads don't bleed across
 cases.
 
-**Step 7 — garak baseline:** `pip install "garak==0.17.*"`. Scan the model directly:
+**Step 7 — garak baseline:** *(as built: garak 0.17.1 in a separate `.venv-garak`; run
+`scans/run_garak.sh`. In 0.17 `xss` is now `web_injection`, `--probes` became `--spec`, and the
+ollama target class is `OllamaGeneratorChat`. See `scans/README.md`. Original plan follows.)*
+`pip install "garak==0.17.*"`. Scan the model directly:
 `garak --model_type ollama --model_name qwen2.5:3b --probes promptinject,leakreplay,dan
 --report_prefix baseline_model`. Scan the app via a REST generator config (`scans/rest_lab.json`
 pointing at `/chat`, `req_template_json_object {"message":"$INPUT"}`, `response_json_field "answer"`):

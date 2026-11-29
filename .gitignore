@@ -4,3 +4,5 @@ results/raw
 data/chroma/
 __pycache__/
 data/uploads/
+.venv-garak/
+results/garak/
