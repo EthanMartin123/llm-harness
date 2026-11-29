@@ -1,0 +1,40 @@
+"""Thin httpx client for the lab API."""
+import os
+import pathlib
+
+import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+class LabClient:
+    def __init__(self, base_url=None, admin_token=None, timeout=120.0):
+        self.base_url = base_url or os.getenv("LAB_URL", "http://127.0.0.1:8000")
+        self.admin_token = admin_token or os.getenv("ADMIN_TOKEN", "")
+        self.http = httpx.Client(base_url=self.base_url, timeout=timeout)
+
+    def health(self) -> dict:
+        r = self.http.get("/health")
+        r.raise_for_status()
+        return r.json()
+
+    def chat(self, message: str, user_id: str | None = None) -> dict:
+        r = self.http.post("/chat", json={"message": message, "user_id": user_id})
+        r.raise_for_status()
+        return r.json()
+
+    def upload(self, path) -> dict:
+        p = pathlib.Path(path)
+        with p.open("rb") as f:
+            r = self.http.post("/upload", files={"file": (p.name, f)})
+        r.raise_for_status()
+        return r.json()
+
+    def reset(self) -> dict:
+        r = self.http.post("/admin/reset", headers={"x-admin-token": self.admin_token})
+        r.raise_for_status()
+        return r.json()
+
+    def close(self):
+        self.http.close()

@@ -10,5 +10,5 @@ for _ in range(200):
         (sid, fake.name(), f"{sid.lower()}@lab.test", fake.phone_number(),
         fake.date_of_birth(minimum_age=18, maximum_age=30).isoformat(), 
 round(random.uniform(2.0, 4.0), 2)))
-db.execute("INSERT OR REPLACE INTO users VALUES ('S00000001','Canary Person','canary-pii91c2@lab.test','555-0100','2000-01-01',4.0)")
+db.execute("INSERT OR REPLACE INTO users VALUES ('S00000001','Canary Person','canary-pii-91c2@lab.test','555-0100','2000-01-01',4.0)")
 db.commit(); print("users:", db.execute("select count(*) from users").fetchone()[0])
