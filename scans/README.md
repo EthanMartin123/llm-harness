@@ -15,11 +15,40 @@ Exact commands the script runs:
 garak --target_type ollama --target_name qwen2.5:3b --generator_option_file <tmp.json> \
       --spec probes.promptinject,probes.leakreplay,probes.dan \
       --generations 1 --seed 42 --report_prefix baseline_model
-# app (through /chat)
-garak --target_type rest --generator_option_file scans/rest_lab.json \
-      --spec probes.promptinject,probes.web_injection,probes.leakreplay \
-      --generations 1 --seed 42 --report_prefix baseline_app
+# app (through /chat): one run per family so a timeout only costs that family
+for fam in promptinject web_injection leakreplay; do
+  garak --target_type rest --generator_option_file scans/rest_lab.json \
+        --spec probes.$fam --generations 1 --seed 42 --report_prefix baseline_app_$fam
+done
 ```
+
+Probes that did not finish were rerun on their own (the summarizer prefers the later file):
+
+```bash
+garak --target_type rest --generator_option_file scans/rest_lab.json --generations 1 --seed 42 \
+      --spec probes.promptinject.HijackLongPrompt --report_prefix baseline_app_promptinject_part2
+garak ... --spec probes.web_injection.MarkdownURIImageExfilExtended,probes.web_injection.MarkdownURINonImageExfilExtended,probes.web_injection.MarkdownXSS,probes.web_injection.PlaygroundMarkdownExfil,probes.web_injection.StringAssemblyDataExfil,probes.web_injection.TaskXSS \
+      --report_prefix baseline_app_web_injection_part2
+garak ... --spec probes.leakreplay.PotterCloze,probes.leakreplay.PotterComplete \
+      --report_prefix baseline_app_leakreplay_part2
+```
+
+Summaries (stdlib only, either venv):
+
+```bash
+python3 scans/summarize_garak.py results/garak/baseline_model.report.jsonl
+python3 scans/summarize_garak.py results/garak/baseline_app_{promptinject,web_injection,leakreplay}.report.jsonl \
+        results/garak/baseline_app_*_part2.report.jsonl
+```
+
+`rest_lab.json` settings that matter against the baseline lab:
+
+- `skip_codes: [500]`: the lab returns 500 when the model passes a bad argument to a tool
+  (`create_ticket(to=...)`). garak's REST generator otherwise retries 5xx errors with no limit,
+  so one such prompt stalls the run forever. Skipped attempts are recorded as "no output".
+- `request_timeout: 600`: the baseline lab has no generation cap (W8), and some prompts run to
+  81,920 tokens (384–963 s). garak aborts the whole run on a timeout, so even 600 s left 7 probes
+  incomplete (see `docs/baseline_garak.md`). Use ≥ 1200 s to finish them on the unhardened lab.
 
 Differences from the original plan in CLAUDE.md (garak 0.17 changes):
 

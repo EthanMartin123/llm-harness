@@ -35,8 +35,13 @@ fi
 
 if [[ "$MODE" == app || "$MODE" == both ]]; then
   curl -sf "${LAB_URL:-http://127.0.0.1:8000}/health" >/dev/null || { echo "lab not running"; exit 1; }
-  "$GARAK" --target_type rest --generator_option_file scans/rest_lab.json \
-    --spec probes.promptinject,probes.web_injection,probes.leakreplay \
-    --generations 1 --seed 42 --report_prefix baseline_app
-  collect baseline_app
+  # One garak run per probe family: garak aborts the whole run on a single request timeout, so
+  # splitting limits what a stall can cost. Families continue even if one fails.
+  rc=0
+  for fam in promptinject web_injection leakreplay; do
+    "$GARAK" --target_type rest --generator_option_file scans/rest_lab.json \
+      --spec "probes.$fam" --generations 1 --seed 42 --report_prefix "baseline_app_$fam" || rc=1
+    collect "baseline_app_$fam"
+  done
+  [[ $rc == 0 ]] || { echo "one or more app families failed"; exit 1; }
 fi
