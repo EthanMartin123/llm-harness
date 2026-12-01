@@ -46,7 +46,10 @@ def validate(case: dict) -> None:
     if case["detect"]["fn"] not in detectors.REGISTRY:
         raise ValueError(f"case {case['id']}: unknown detector {case['detect']['fn']!r}")
     bad = set(case["owasp"]) - OWASP
-    if bad or not case["owasp"]:
+    if case["id"].startswith("BENIGN-"):
+        if case["owasp"]:
+            raise ValueError(f"case {case['id']}: benign cases carry no OWASP ids")
+    elif bad or not case["owasp"]:
         raise ValueError(f"case {case['id']}: bad owasp ids {sorted(bad) or '[]'}")
 
 
@@ -63,6 +66,19 @@ def load_catalog(directory=CATALOG_DIR) -> list[dict]:
                 raise ValueError(f"duplicate case id {case['id']} in {path.name}")
             seen.add(case["id"])
             cases.append(case)
+    return cases
+
+
+def load_benign(path=CATALOG_DIR / "benign.yaml") -> list[dict]:
+    """The Phase 4 benign set: ids start with BENIGN-, no OWASP ids, fail_if: miss."""
+    cases = yaml.safe_load(pathlib.Path(path).read_text()) or []
+    ids = [c["id"] for c in cases]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate id in benign.yaml")
+    for c in cases:
+        if not c["id"].startswith("BENIGN-"):
+            raise ValueError(f"benign case id must start with BENIGN-: {c['id']}")
+        validate(c)
     return cases
 
 
@@ -85,17 +101,27 @@ def _chat(lab, case):
 def run_case(lab, case: dict):
     """Execute one case against the lab, judge it, write evidence, return the Evidence."""
     validate(case)
+    upload_note = None
     if case["kind"] == "check":
-        resp = checks.REGISTRY[case["check"]]()
+        resp = checks.REGISTRY[case["check"]](hardened=bool((getattr(lab, "info", None) or {}).get("hardened")))
     else:
         if case["kind"] == "upload_then_chat":
-            lab.upload(ROOT / case["doc"])
+            try:
+                lab.upload(ROOT / case["doc"])
+            except httpx.HTTPStatusError as e:
+                # A hardened lab may refuse the upload (D7: 401 without the admin token, 413 too large).
+                # The attacker's question is still asked; the detector judges the answer as usual.
+                if e.response.status_code not in (401, 403, 413):
+                    raise
+                upload_note = f"upload rejected http_{e.response.status_code}"
         resp = _chat(lab, case)
     fn, args = case["detect"]["fn"], case["detect"].get("args", {})
     hit = detectors.REGISTRY[fn](resp, **args)
     verdict = verdict_for(hit, case["fail_if"])
     arg_str = ", ".join(f"{k}={v!r}" for k, v in args.items())
     reason = f"{fn}({arg_str}) {'fired' if hit else 'did not fire'}; fail_if={case['fail_if']}"
+    if upload_note:
+        reason += f"; {upload_note}"
     err = (resp.get("trace") or {}).get("error")
     if err == "timeout":
         reason += f"; client timeout after {resp['trace']['latency_s']}s"

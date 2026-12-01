@@ -25,7 +25,14 @@ stop() {
 }
 
 start() {
-  .venv/bin/uvicorn lab.main:app --host 127.0.0.1 --port 8000 >>"$LOG" 2>&1 &
+  # D8: the hardened lab runs from .venv-hardened, installed from the hash-pinned
+  # requirements-hardened.lock (pip install --require-hashes). The baseline keeps .venv.
+  local venv=.venv
+  if [[ "${HARDENED:-$(grep -s '^HARDENED=' .env | cut -d= -f2)}" == "1" ]]; then
+    venv=.venv-hardened
+    [[ -x $venv/bin/uvicorn ]] || { echo "missing $venv: see requirements-hardened.txt" >&2; return 1; }
+  fi
+  $venv/bin/uvicorn lab.main:app --host 127.0.0.1 --port 8000 >>"$LOG" 2>&1 &
   echo $! > $PIDFILE
   for _ in $(seq 1 40); do
     curl -sf -m 2 localhost:8000/health && { echo; return 0; }; sleep 0.5

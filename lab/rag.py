@@ -22,6 +22,10 @@ def collection():
 
 def ingest_file(path, trust="admin"):
     text = pathlib.Path(path).read_text(errors="ignore")   # W4: no sanitizing of hidden text/HTML comments
+    from lab import defenses
+    if defenses.enabled("D2"):
+        from lab.defenses import sanitize
+        text = sanitize.clean(text)                         # D2: strip hidden instructions at ingestion
     parts = chunk(text)
     ids = [f"{pathlib.Path(path).stem}#{n}" for n in range(len(parts))]
     collection().upsert(ids=ids, documents=parts, embeddings=embed(parts),

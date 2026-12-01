@@ -1,0 +1,15 @@
+# D8 (LLM03): exact pins for the hardened lab, upgraded where pip-audit reported a fix.
+# Compiled with hashes into requirements-hardened.lock:
+#   pip-compile --generate-hashes --allow-unsafe -o requirements-hardened.lock requirements-hardened.txt
+# Installed into .venv-hardened with: pip install --require-hashes -r requirements-hardened.lock
+fastapi==0.165.0
+uvicorn[standard]==0.32.1
+ollama==0.6.3
+chromadb==1.5.9
+pydantic==2.14.1
+faker==40.44.0
+python-dotenv==1.2.4
+httpx==0.28.1
+pytest==9.0.3
+pyyaml==6.0.4
+opentelemetry-api==1.45.2

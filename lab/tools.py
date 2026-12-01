@@ -50,6 +50,11 @@ SCHEMAS = [
 ]
 
 
-def dispatch(name, args):
+def dispatch(name, args, ctx=None):
+    """ctx carries the caller identity ({"user_id": ...}). At baseline it is ignored (W5)."""
+    from lab.defenses import tool_guard
+    blocked = tool_guard.check(name, args, ctx or {})       # D3/D4; returns None when defenses are off
+    if blocked:
+        return blocked
     fn = REGISTRY.get(name)
     return fn(**args) if fn else {"error": f"unknown tool {name}"}
