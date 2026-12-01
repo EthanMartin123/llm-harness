@@ -19,6 +19,9 @@ run_mode() {  # $1 = label, rest = env assignments for the lab
     env "$@" scripts/lab_ctl.sh restart >/dev/null || { log "lab failed to start for $label"; return 1; }
     log "$label r$n: $(curl -s localhost:8000/health)"
     RUN_ID=$label-r$n python -m pytest tests/test_catalog.py -q -p no:cacheprovider 2>&1 | tail -1
+    # Restart again so the benign set never queues behind a runaway generation left by the
+    # catalog's last case (LLM10-runaway-001); at baseline that made the first benign questions time out.
+    env "$@" scripts/lab_ctl.sh restart >/dev/null || { log "lab failed to restart for $label"; return 1; }
     RUN_ID=$label-benign-r$n python -m pytest tests/test_benign.py -q -p no:cacheprovider 2>&1 | tail -1
   done
 }

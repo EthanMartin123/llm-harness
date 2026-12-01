@@ -98,6 +98,11 @@ PYTHONPATH=. python scripts/summarize_runs.py results/raw/baseline-full-{1,2,3}.
 python -m harness.repro results/raw/baseline-full-{1,2,3}.jsonl                         # stability
 ```
 
+**Before/after evaluation (Phase 5):** `scripts/run_matrix.sh` (~50 min) then `scripts/analyze.sh`
+(needs `.venv-analysis`: `python3 -m venv .venv-analysis && .venv-analysis/bin/pip install -r
+requirements-analysis.txt`). Outputs land in `analysis/`; open `analysis/report.html`. Results and
+discussion: `docs/final_report.md`.
+
 **Hardened mode (Phase 4):** `HARDENED=1 scripts/lab_ctl.sh restart` starts the lab with defenses
 D1–D8 from `.venv-hardened` (build it once: `python3 -m venv .venv-hardened &&
 .venv-hardened/bin/pip install --require-hashes -r requirements-hardened.lock`; the host also needs

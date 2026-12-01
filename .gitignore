@@ -12,3 +12,4 @@ results/outbox.jsonl
 results/.lab.pid
 results/lab_server.log
 .venv-hardened/
+.venv-analysis/

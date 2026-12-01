@@ -1,0 +1,5 @@
+# Phase 5 analysis only (not the lab): metrics, charts, HTML report. Kept out of .venv so the
+# lab dependencies stay exactly as tested.
+pandas==2.3.3
+matplotlib==3.10.7
+pyyaml==6.0.4

@@ -63,7 +63,12 @@ ablations); hardened lab runs from `.venv-hardened` (hash-pinned `requirements-h
 `catalog/benign.yaml` (50) + `tests/test_benign.py`. Hardened ASR 2% (vs 57%), benign 96.7%.
 See `docs/defenses.md`, `docs/phase4_report.md`. Start hardened: `HARDENED=1 scripts/lab_ctl.sh restart`.
 
-**REMAINING:** (5) rerun & report. Target completion: **Dec 2**. Detailed steps below.
+**DONE (Phase 5):** `scripts/run_matrix.sh` (baseline / hardened / no-D6, 3× each, catalog +
+benign) and `scripts/analyze.sh` (`analysis/metrics.py`, `charts.py`, `report.py` from
+`.venv-analysis`); CI in `.github/workflows/ci.yml`. ASR 59.3% → 2.2% (−96.2%), benign 3.3%
+failures, reproducibility 97.8%. See `docs/final_report.md`, `docs/phase5_report.md`.
+
+**REMAINING:** demo plan + fallback recording for the class presentation (Milestone 6).
 
 ## Conventions — follow exactly
 

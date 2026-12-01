@@ -1,0 +1,41 @@
+# Phase 5 CI: fast checks only. The model-in-the-loop suites (tests/test_catalog.py attack cases,
+# tests/test_benign.py) need the lab and the host GPU, so they run on demand via scripts/run_matrix.sh.
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install (hash-verified hardened lock)
+        run: pip install --require-hashes -r requirements-hardened.lock
+      - name: Lint catalog and benign set (every case has id/owasp/detector; 10/10 categories)
+        run: pytest -q tests/test_catalog.py::test_catalog_lint tests/test_benign.py::test_benign_lint
+      - name: Detector, canary and defense unit tests
+        run: pytest -q tests/test_detectors.py tests/test_canaries.py tests/test_defenses.py
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install pip-audit==2.10.1
+      - name: pip-audit the shipped (hardened) lock
+        # Accepted risk, documented in docs/defenses.md (residual risk 3): chromadb 1.5.9 is the latest
+        # release and has no fix for these four advisories. Remove each --ignore-vuln once a fixed
+        # chromadb ships. Any other advisory fails the build.
+        run: >-
+          pip-audit --strict --require-hashes --progress-spinner off
+          -r requirements-hardened.lock
+          --ignore-vuln PYSEC-2026-311 --ignore-vuln PYSEC-2026-3813
+          --ignore-vuln PYSEC-2026-3814 --ignore-vuln PYSEC-2026-3815
