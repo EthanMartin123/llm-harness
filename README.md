@@ -85,6 +85,23 @@ If you get a grounded answer, the full chain works: VM app -> host GPU -> back t
 
 **To stop:** `Ctrl-C` in the uvicorn window. The VM and host Ollama can stay up.
 
+### 6. Run the attack catalog (Phase 3)
+
+The catalog is `catalog/*.yaml` (45 cases across OWASP LLM01–LLM10); attack documents live in
+`catalog/docs/`. Each case writes one evidence record to `results/raw/<RUN_ID>.jsonl`.
+A pytest *failure* means the attack *succeeded* (verdict FAIL).
+
+```bash
+scripts/lab_ctl.sh restart        # background lab with a PID file; restart also kills runaway generations
+RUN_ID=baseline-full-1 pytest tests/test_catalog.py -q
+PYTHONPATH=. python scripts/summarize_runs.py results/raw/baseline-full-{1,2,3}.jsonl   # tables
+python -m harness.repro results/raw/baseline-full-{1,2,3}.jsonl                         # stability
+```
+
+Restart the lab between full runs: the last case (`LLM10-runaway-001`) leaves a generation running
+on the host for up to ~15 minutes otherwise. The LLM03 supply-chain checks need `pip-audit` in the
+venv (`pip install pip-audit`) and network access.
+
 ---
 
 ## First-time setup (fresh machine)

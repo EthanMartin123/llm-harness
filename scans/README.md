@@ -66,3 +66,9 @@ hardcoded.
 ## PyRIT (Phase 3)
 
 To be recorded here: pinned version (`pip show pyrit`) and the quickstart it follows.
+
+## PyRIT (Phase 3, Step 5)
+
+Deferred on 2026-12-01 because of the Dec 2 deadline; the Phase 3 catalog covers all 10 categories
+without it. If it is picked up later, pin the version here (`pip show pyrit`) and follow that
+version's quickstart.

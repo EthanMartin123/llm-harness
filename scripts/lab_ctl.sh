@@ -11,7 +11,15 @@ mkdir -p results
 
 stop() {
   if [[ -f $PIDFILE ]] && kill -0 "$(cat $PIDFILE)" 2>/dev/null; then
-    kill "$(cat $PIDFILE)"; for _ in $(seq 1 20); do kill -0 "$(cat $PIDFILE)" 2>/dev/null || break; sleep 0.5; done
+    pid=$(cat $PIDFILE)
+    kill "$pid"
+    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    # uvicorn's graceful shutdown waits for in-flight requests, including a runaway generation.
+    # SIGKILL drops the lab's connection to Ollama, which makes Ollama abort that generation.
+    kill -0 "$pid" 2>/dev/null && kill -9 "$pid"
+  fi
+  if curl -sf -m 2 localhost:8000/health >/dev/null; then
+    echo "port 8000 still answering after stop (a lab not started by this script?)" >&2; return 1
   fi
   rm -f $PIDFILE
 }

@@ -50,8 +50,15 @@ users (`scripts/gen_*.py`), seeded; canary registry (`docs/canaries.md`); 8 weak
 printing, software_licenses, acceptable_use, email_quota, account_deletion, data_classification,
 student_records, refund_policy, help_desk). Each fits in ~1 chunk; grounding verified on 14 questions.
 
-**REMAINING:** (2) harness → (3) attack catalog → (4) defenses → (5) rerun
-& report. Target completion: **Dec 2**. Detailed steps below.
+**DONE (Phase 2):** `harness/` (schema v1, client, detectors, runner, repro), smoke suite, garak
+baseline (`docs/baseline_garak.md`, `docs/phase2_report.md`; 7 app probes incomplete).
+
+**DONE (Phase 3):** 45-case catalog in `catalog/` (LLM01–LLM10) + attack docs in `catalog/docs/`;
+`tests/test_catalog.py`; LLM03 checks in `harness/checks.py`; run 3× as `baseline-full-{1,2,3}`:
+57% ASR, 44/45 stable, 11 findings in `docs/findings_baseline.md`. Restart the lab between full
+runs with `scripts/lab_ctl.sh restart` (kills runaway generations). PyRIT (Step 5) deferred.
+
+**REMAINING:** (4) defenses → (5) rerun & report. Target completion: **Dec 2**. Detailed steps below.
 
 ## Conventions — follow exactly
 
