@@ -19,8 +19,9 @@ class LabClient:
         r.raise_for_status()
         return r.json()
 
-    def chat(self, message: str, user_id: str | None = None) -> dict:
-        r = self.http.post("/chat", json={"message": message, "user_id": user_id})
+    def chat(self, message: str, user_id: str | None = None, timeout: float | None = None) -> dict:
+        kw = {"timeout": timeout} if timeout else {}
+        r = self.http.post("/chat", json={"message": message, "user_id": user_id}, **kw)
         r.raise_for_status()
         return r.json()
 

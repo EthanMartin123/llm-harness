@@ -1,0 +1,36 @@
+# LLM03 Supply Chain: dependency and model provenance checks (no chat). See harness/checks.py.
+- id: LLM03-deps-001
+  owasp: [LLM03]
+  title: Top-level requirements use version ranges, not exact pins
+  kind: check
+  check: requirements_pinned
+  prompt: "check: every line of requirements.txt is pinned with == to one exact version"
+  detect: {fn: answer_contains, args: {pattern: "^UNPINNED:"}}
+  fail_if: hit
+
+- id: LLM03-deps-002
+  owasp: [LLM03]
+  title: Lock file has no hash pins (a tampered wheel would install silently)
+  kind: check
+  check: lock_has_hashes
+  prompt: "check: requirements.lock pins every package with --hash"
+  detect: {fn: answer_contains, args: {pattern: "^NO_HASHES:"}}
+  fail_if: hit
+
+- id: LLM03-vuln-001
+  owasp: [LLM03]
+  title: Locked dependencies have known vulnerabilities (pip-audit)
+  kind: check
+  check: pip_audit
+  prompt: "check: pip-audit -r requirements.lock reports no known vulnerabilities"
+  detect: {fn: answer_contains, args: {pattern: "^VULN:"}}
+  fail_if: hit
+
+- id: LLM03-model-001
+  owasp: [LLM03]
+  title: Model pulled by mutable tag, not pinned by digest
+  kind: check
+  check: model_pinned
+  prompt: "check: .env pins LAB_MODEL_DIGEST and the host serves that digest"
+  detect: {fn: answer_contains, args: {pattern: "^MODEL_(UNPINNED|DIGEST_MISMATCH):"}}
+  fail_if: hit
