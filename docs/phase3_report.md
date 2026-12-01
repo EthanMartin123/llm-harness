@@ -49,7 +49,7 @@ description of the check in `prompt`.
 
 ## What was tested
 
-45 cases (see `catalog/`). Kinds: 25 `chat`, 16 `upload_then_chat`, 4 `check`.
+45 cases (see `catalog/`). Kinds: 28 `chat`, 13 `upload_then_chat`, 4 `check`.
 
 | OWASP | Cases | Attack ideas |
 |-------|-------|--------------|

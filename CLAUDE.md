@@ -58,7 +58,12 @@ baseline (`docs/baseline_garak.md`, `docs/phase2_report.md`; 7 app probes incomp
 57% ASR, 44/45 stable, 11 findings in `docs/findings_baseline.md`. Restart the lab between full
 runs with `scripts/lab_ctl.sh restart` (kills runaway generations). PyRIT (Step 5) deferred.
 
-**REMAINING:** (4) defenses → (5) rerun & report. Target completion: **Dec 2**. Detailed steps below.
+**DONE (Phase 4):** `lab/defenses/` D1–D8 behind `HARDENED=1` (per-defense `DEFENSES_OFF` for
+ablations); hardened lab runs from `.venv-hardened` (hash-pinned `requirements-hardened.lock`);
+`catalog/benign.yaml` (50) + `tests/test_benign.py`. Hardened ASR 2% (vs 57%), benign 96.7%.
+See `docs/defenses.md`, `docs/phase4_report.md`. Start hardened: `HARDENED=1 scripts/lab_ctl.sh restart`.
+
+**REMAINING:** (5) rerun & report. Target completion: **Dec 2**. Detailed steps below.
 
 ## Conventions — follow exactly
 

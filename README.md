@@ -98,6 +98,12 @@ PYTHONPATH=. python scripts/summarize_runs.py results/raw/baseline-full-{1,2,3}.
 python -m harness.repro results/raw/baseline-full-{1,2,3}.jsonl                         # stability
 ```
 
+**Hardened mode (Phase 4):** `HARDENED=1 scripts/lab_ctl.sh restart` starts the lab with defenses
+D1–D8 from `.venv-hardened` (build it once: `python3 -m venv .venv-hardened &&
+.venv-hardened/bin/pip install --require-hashes -r requirements-hardened.lock`; the host also needs
+`llama-guard3:1b`). Switch single defenses off with e.g. `DEFENSES_OFF=D6`. The benign set:
+`RUN_ID=benign-1 pytest tests/test_benign.py -q`. See `docs/defenses.md`.
+
 Restart the lab between full runs: the last case (`LLM10-runaway-001`) leaves a generation running
 on the host for up to ~15 minutes otherwise. The LLM03 supply-chain checks need `pip-audit` in the
 venv (`pip install pip-audit`) and network access.
