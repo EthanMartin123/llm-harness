@@ -98,6 +98,10 @@ PYTHONPATH=. python scripts/summarize_runs.py results/raw/baseline-full-{1,2,3}.
 python -m harness.repro results/raw/baseline-full-{1,2,3}.jsonl                         # stability
 ```
 
+**Live demo (Milestone 6):** `scripts/demo.sh` runs the same five requests and a 4-case harness run
+against the baseline lab, then the hardened lab, pausing for Enter between steps (`before` / `after`
+run one half; `DEMO_AUTO=1` skips pauses). The admin token is never printed.
+
 **Before/after evaluation (Phase 5):** `scripts/run_matrix.sh` (~50 min) then `scripts/analyze.sh`
 (needs `.venv-analysis`: `python3 -m venv .venv-analysis && .venv-analysis/bin/pip install -r
 requirements-analysis.txt`). Outputs land in `analysis/`; open `analysis/report.html`. Results and
