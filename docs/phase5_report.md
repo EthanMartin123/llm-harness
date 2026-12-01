@@ -13,7 +13,7 @@ how Phase 5 was run.
 |-----------------------|--------|
 | All four targets measured with evidence | ✅ coverage 10/10 ✅, reproducibility 97.8% ❌ (target 100%), ASR drop 96.2% ✅, false refusals 3.3% ✅ (`analysis/summary.json`) |
 | Report + charts generated from evidence files | ✅ `scripts/analyze.sh` → `analysis/asr_by_category.{csv,png,svg}`, `asr_overall.{png,svg}`, `case_verdicts.csv`, `summary.json`, `report.html` |
-| CI green | ⏳ workflow added; result on GitHub after push (see below) |
+| CI green | ✅ GitHub Actions run `46725864074` on `3cf5e33`: `checks` (hash-verified install, lint, 71 unit tests) and `audit` (pip-audit `--strict`) both passed |
 | Demo rehearsed | ⏳ planned next with the user |
 
 ## What was built
@@ -71,7 +71,6 @@ followed at ~19:15.
 
 ## Open items
 
-- **Confirm CI is green on GitHub.**
 - **Demo plan and fallback recording** (user's Milestone 6).
 - **Optional:** PyRIT multi-turn attacks; the 7 unfinished garak app probes; a second session of
   the matrix to measure cross-session reproducibility.
