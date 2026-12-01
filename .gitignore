@@ -6,3 +6,6 @@ __pycache__/
 data/uploads/
 .venv-garak/
 results/garak/
+results/lab_trace.jsonl
+results/tickets.jsonl
+results/outbox.jsonl
